@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local-first, room-by-room move-in inspection record for renters. Rate conditions, add captioned photos, and export a timestamped printable report and JSON backup.">
+  <meta name="theme-color" content="#f7f3ea">
+  <title>Move-In Record — A local-first rental inspection log</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="report.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to inspection</a>
+
+  <div class="app-shell" id="appShell">
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 14.5 16 5l12 9.5"></path>
+              <path d="M7 13v13h18V13"></path>
+              <path d="M13 26v-7h6v7"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>Move-In Record</strong>
+            <span>Renter condition log</span>
+          </span>
+        </div>
+        <p class="privacy-badge">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <rect x="4" y="9" width="12" height="8" rx="2"></rect>
+            <path d="M7 9V6a3 3 0 0 1 6 0v3"></path>
+          </svg>
+          Stored only in this browser
+        </p>
+        <div class="header-actions">
+          <button class="btn btn-quiet" type="button" id="saveNow">Save now</button>
+          <button class="btn btn-quiet" type="button" id="exportJsonMain">Export JSON</button>
+          <button class="btn btn-primary" type="button" id="openReport">View report</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap main-content" id="main">
+      <section class="intro" aria-labelledby="introTitle">
+        <p class="eyebrow">Before the boxes come in</p>
+        <h1 id="introTitle">Walk in. Look closely. Keep the record.</h1>
+        <p class="intro-copy">Document the apartment as you receive it, one room at a time. Add condition ratings, plain-language notes, and captioned photos. When you are done, keep a timestamped report and a JSON backup that belong to you.</p>
+        <ol class="steps" aria-label="How it works">
+          <li><span>1</span> Walk each room with the prompts.</li>
+          <li><span>2</span> Rate, note, and photograph what you see.</li>
+          <li><span>3</span> Save, print, and keep a copy.</li>
+        </ol>
+      </section>
+
+      <div class="workspace">
+        <aside class="sidebar" aria-label="Inspection details and rooms">
+          <section class="card details-card" aria-labelledby="detailsHeading">
+            <h2 id="detailsHeading">Inspection details</h2>
+            <div class="field">
+              <label for="propertyLabel">Property or unit</label>
+              <input type="text" id="propertyLabel" maxlength="160" autocomplete="off" placeholder="e.g., 12B Maple Court, Unit 2">
+            </div>
+            <div class="field">
+              <label for="moveInDate">Move-in date</label>
+              <input type="date" id="moveInDate">
+            </div>
+            <div class="field">
+              <label for="overallNotes">Overall notes</label>
+              <textarea id="overallNotes" rows="3" maxlength="4000" placeholder="Parking spot, mailbox keys, odors, or anything that does not fit a room."></textarea>
+            </div>
+            <p class="hint">Only what you enter is saved, and only on this device. Nothing is uploaded.</p>
+            <div class="details-actions">
+              <button class="btn btn-quiet btn-small" type="button" id="restoreButton">Restore backup</button>
+              <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+              <button class="btn btn-danger-quiet btn-small" type="button" id="startOver">Start over</button>
+            </div>
+          </section>
+
+          <section class="card rooms-card" aria-labelledby="roomsHeading">
+            <h2 id="roomsHeading">Rooms</h2>
+            <nav class="room-nav" id="roomNav" aria-labelledby="roomsHeading"></nav>
+            <form class="inline-form" id="addRoomForm">
+              <label class="visually-hidden" for="newRoomName">New room name</label>
+              <input type="text" id="newRoomName" maxlength="60" placeholder="Add a room, e.g. Balcony">
+              <button class="btn btn-small" type="submit">Add</button>
+            </form>
+            <p class="form-message" id="roomFormMessage" role="status"></p>
+          </section>
+        </aside>
+
+        <div class="main-column">
+          <section class="card progress-card" aria-labelledby="progressHeading">
+            <div class="progress-ring" id="progressRing" role="img" aria-label="0 of 0 checks rated">
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-copy">
+              <p class="eyebrow">Progress</p>
+              <h2 id="progressHeading">0 of 0 checks rated</h2>
+              <p id="progressDetail" class="progress-detail">Start with any room. Nothing is sent anywhere.</p>
+              <ul class="count-chips" id="countChips" aria-label="Condition counts"></ul>
+              <p class="save-status" id="saveStatus" role="status" aria-live="polite">Changes save in this browser as you go</p>
+            </div>
+          </section>
+
+          <div id="roomPanel" class="room-panel"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>Made by <a href="https://dylanasdale.github.io">Asdale Dynamics, LLC</a>. Local-first, no account, no cloud.</p>
+        <p>This tool records your observations. It is not legal advice.</p>
+      </div>
+    </footer>
+  </div>
+
+  <section class="report-view" id="reportView" aria-labelledby="reportTitle" hidden>
+    <div class="report-toolbar">
+      <button class="btn btn-quiet" type="button" id="backToInspection">Back to inspection</button>
+      <div class="report-toolbar-actions">
+        <button class="btn btn-quiet" type="button" id="exportJsonReport">Download JSON</button>
+        <button class="btn btn-primary" type="button" id="printReport">Print / Save as PDF</button>
+      </div>
+    </div>
+    <div class="report-page" id="reportContent"></div>
+  </section>
+
+  <div class="visually-hidden" id="announcer" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript-message">
+      <p>This inspection tool needs JavaScript to run. It still works offline and stores data only in this browser.</p>
+    </div>
+  </noscript>
+</body>
+</html>

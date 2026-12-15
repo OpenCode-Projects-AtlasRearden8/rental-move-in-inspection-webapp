@@ -1,0 +1,14 @@
+{
+  "name": "move-in-record",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first, room-by-room move-in inspection record for renters with condition ratings, captioned photos, and printable/JSON reports.",
+  "license": "MIT",
+  "author": "Asdale Dynamics, LLC",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
